@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muschimeister Vintage Identification Card // Lore Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@600;700&family=Libre+Baskerville:wght@400;700&family=Special+Elite&family=VT323&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg1: #d4cea8;
+      --bg2: #beb78e;
+      --bg3: #a69e73;
+      --ink: #1d2016;
+      --label: #2f3322;
+      --stamp: rgba(162, 34, 28, 0.46);
+      --wave: rgba(64, 68, 42, 0.16);
+      --border: #78714e;
+      --lore-bg: rgba(248, 243, 228, 0.62);
+    }
+
+    [data-tint="olive"] {
+      --bg1: #d4cea8;
+      --bg2: #beb78e;
+      --bg3: #a69e73;
+      --ink: #1d2016;
+      --label: #2f3322;
+      --stamp: rgba(162, 34, 28, 0.46);
+      --wave: rgba(64, 68, 42, 0.16);
+      --border: #78714e;
+      --lore-bg: rgba(248, 243, 228, 0.62);
+    }
+
+    [data-tint="rose"] {
+      --bg1: #e8c8c3;
+      --bg2: #d6ada6;
+      --bg3: #c18f88;
+      --ink: #291715;
+      --label: #3d211e;
+      --stamp: rgba(122, 20, 20, 0.5);
+      --wave: rgba(110, 48, 44, 0.16);
+      --border: #8c5c56;
+      --lore-bg: rgba(252, 240, 238, 0.62);
+    }
+
+    [data-tint="slate"] {
+      --bg1: #c8d2d4;
+      --bg2: #aebbc0;
+      --bg3: #94a5ad;
+      --ink: #151e23;
+      --label: #223139;
+      --stamp: rgba(145, 32, 32, 0.46);
+      --wave: rgba(38, 60, 72, 0.16);
+      --border: #5f717a;
+      --lore-bg: rgba(238, 244, 246, 0.62);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: #141210;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(120, 108, 82, 0.18), transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(0, 0, 0, 0.72), transparent 60%);
+      color: #eae4d5;
+      font-family: 'Courier Prime', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-official { font-family: 'Libre Baskerville', Georgia, serif; }
+    .font-typewriter { font-family: 'Special Elite', 'Courier Prime', monospace; }
+    .font-signature { font-family: 'Dancing Script', cursive; }
+    .font-crt { font-family: 'VT323', monospace; }
+
+    /* =========================================================================
+       FIXED-ASPECT SCALED VIEWPORT (Identical on mobile & desktop!)
+       Internal card is always exactly 880×556 (~1600×1010 ratio).
+       JS scales it via transform: scale(...) to fit the wrapper width.
+       ========================================================================= */
+    .card-scale-stage {
+      width: 100%;
+      max-width: 880px;
+      position: relative;
+      margin: 0 auto;
+    }
+
+    .card-scale-inner {
+      width: 880px;
+      height: 556px;
+      transform-origin: top left;
+      will-change: transform;
+    }
+
+    .id-card {
+      position: relative;
+      width: 880px;
+      height: 556px;
+      background:
+        radial-gradient(circle at 14% 18%, rgba(120, 102, 58, 0.15), transparent 36%),
+        radial-gradient(circle at 86% 84%, rgba(92, 78, 46, 0.2), transparent 38%),
+        radial-gradient(ellipse at 28% 22%, var(--bg1) 0%, var(--bg2) 56%, var(--bg3) 100%);
+      color: var(--ink);
+      border-radius: 4px;
+      border: 2px solid var(--border);
+      box-shadow:
+        0 26px 64px rgba(0, 0, 0, 0.78),
+        0 2px 8px rgba(0, 0, 0, 0.52),
+        inset 0 0 46px rgba(45, 38, 22, 0.34),
+        inset 0 0 6px rgba(0, 0, 0, 0.32);
+      overflow: hidden;
+      padding: 28px 34px 24px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Guilloché security waves */
+    .security-waves {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        repeating-radial-gradient(circle at 18% 52%, transparent 0, transparent 7px, var(--wave) 8px, transparent 9px),
+        repeating-radial-gradient(circle at 82% 48%, transparent 0, transparent 9px, var(--wave) 10px, transparent 11px),
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.025) 0px, rgba(0, 0, 0, 0.025) 1px, transparent 1px, transparent 3px);
+      z-index: 1;
+    }
+
+    /* Subtle weathered SVG noise overlay */
+    .paper-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.24;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.7'/%3E%3C/svg%3E");
+      z-index: 2;
+    }
+
+    .card-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 0 0 58px rgba(34, 28, 14, 0.42);
+      z-index: 3;
+    }
+
+    /* Overlapping circular red ink stamp */
+    .red-stamp {
+      position: absolute;
+      right: 222px;
+      top: 158px;
+      width: 215px;
+      height: 215px;
+      pointer-events: none;
+      transform: rotate(-12deg);
+      opacity: 0.78;
+      mix-blend-mode: multiply;
+      z-index: 4;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .worse-active .red-stamp {
+      transform: rotate(-24deg) scale(1.06);
+      opacity: 0.94;
+    }
+
+    /* Diagonal red "Make It Worse" stamp */
+    .breach-stamp {
+      display: none;
+      position: absolute;
+      left: 165px;
+      top: 214px;
+      transform: rotate(-15deg);
+      border: 4px double rgba(168, 22, 22, 0.9);
+      color: rgba(168, 22, 22, 0.95);
+      padding: 6px 20px;
+      font-family: 'Special Elite', monospace;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+      background: rgba(168, 22, 22, 0.07);
+      z-index: 25;
+      white-space: nowrap;
+    }
+    .worse-active .breach-stamp {
+      display: block;
+    }
+
+    /* Compact vintage form lines */
+    .f-line {
+      border-bottom: 1.5px solid rgba(30, 32, 22, 0.74);
+      height: 22px;
+      line-height: 22px;
+      font-size: 14.5px;
+      padding: 0 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .f-label {
+      font-family: 'Libre Baskerville', Georgia, serif;
+      font-size: 7.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--label);
+      margin-top: 2px;
+      opacity: 0.92;
+      line-height: 1;
+    }
+
+    /* Prominent FIELD NOTES / LORE Box */
+    .lore-box {
+      border: 1.5px solid rgba(35, 38, 26, 0.8);
+      background: var(--lore-bg);
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.08);
+      border-radius: 2px;
+      padding: 6px 10px 7px 10px;
+      height: 78px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .lore-text {
+      font-family: 'Special Elite', 'Courier Prime', monospace;
+      font-size: 12.2px;
+      line-height: 1.32;
+      font-style: italic;
+      color: #14170f;
+      overflow: hidden;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    /* "Make It Worse" palette: darker, redder card (also captured by the PNG export) */
+    .worse-active[data-tint] {
+      --bg1: #c9a396;
+      --bg2: #a97b6c;
+      --bg3: #84564a;
+      --ink: #1a0d0b;
+      --label: #2e1511;
+      --stamp: rgba(120, 12, 12, 0.62);
+      --wave: rgba(90, 20, 16, 0.2);
+      --border: #6b2a22;
+      --lore-bg: rgba(240, 214, 205, 0.55);
+    }
+
+    /* Inline editing affordance */
+    [contenteditable="true"] {
+      outline: none;
+      border-radius: 2px;
+      transition: background-color 0.15s ease;
+    }
+    [contenteditable="true"]:hover {
+      background-color: rgba(255, 255, 255, 0.28);
+    }
+    [contenteditable="true"]:focus {
+      background-color: rgba(255, 255, 255, 0.52);
+      box-shadow: 0 0 0 1px rgba(40, 40, 25, 0.45);
+    }
+
+    /* Crisp 1:1 Square Portrait Frame (210×210 inside 880×556 card) */
+    .photo-box {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      background: #23211b;
+      border: 3px solid #2b2921;
+      box-shadow:
+        0 3px 10px rgba(0, 0, 0, 0.42),
+        inset 0 0 18px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    /* Photo filters */
+    .filter-sepia { filter: sepia(0.88) contrast(1.16) brightness(0.92) grayscale(0.28); }
+    .filter-crt { filter: contrast(1.38) brightness(0.95) saturate(0.45) sepia(0.38) hue-rotate(68deg); }
+    .filter-original { filter: none; }
+    .worse-active .photo-img {
+      filter: contrast(1.62) brightness(0.85) saturate(0.85) sepia(0.55) hue-rotate(-32deg) !important;
+    }
+
+    .ctrl-btn {
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .ctrl-btn:active {
+      transform: translateY(1px);
+    }
+
+    #toast {
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+  </style>
+</head>
+<body class="py-5 sm:py-8 px-3 sm:px-6 flex flex-col items-center">
+  <!-- App Header -->
+  <header class="w-full max-w-[880px] flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4 pb-3 border-b border-[#332e27]">
+    <div>
+      <div class="text-[11px] tracking-[0.2em] text-[#a9a087] uppercase">
+        Department of Feline Anomalies • Est. 1924
+      </div>
+      <h1 class="font-official text-xl sm:text-3xl font-bold text-[#efe9d9] tracking-tight">
+        Muschimeister Identification Card
+      </h1>
+    </div>
+    <div class="text-xs text-[#9c937c] sm:text-right">
+      Cap: <span class="text-[#efe9d9] font-bold">2,840 PCS</span> • Click any field on the card to edit
+    </div>
+  </header>
+
+  <main class="w-full max-w-[880px] flex flex-col items-center gap-5">
+    <!-- FIXED-ASPECT SCALED WRAPPER -->
+    <div id="scaleStage" class="card-scale-stage">
+      <div id="scaleInner" class="card-scale-inner">
+        <!-- THE 880×556 VINTAGE LANDSCAPE ID CARD -->
+        <div id="idCard" data-tint="olive" class="id-card select-none">
+          <div class="security-waves" aria-hidden="true"></div>
+          <div class="paper-grain" aria-hidden="true"></div>
+          <div class="card-vignette" aria-hidden="true"></div>
+
+          <!-- Overlapping Red Ink Official Stamp (SVG) -->
+          <svg class="red-stamp" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <path id="topArc" d="M 30,110 A 80,80 0 1,1 190,110" />
+              <path id="botArc" d="M 190,110 A 80,80 0 1,1 30,110" />
+            </defs>
+            <circle cx="110" cy="110" r="98" fill="none" stroke="var(--stamp)" stroke-width="4" />
+            <circle cx="110" cy="110" r="90" fill="none" stroke="var(--stamp)" stroke-width="1.5" />
+            <circle cx="110" cy="110" r="64" fill="none" stroke="var(--stamp)" stroke-width="2" />
+            <text fill="var(--stamp)" font-family="Libre Baskerville, serif" font-size="10.8" font-weight="700" letter-spacing="1.8">
+              <textPath href="#topArc" startOffset="50%" text-anchor="middle">DEPT. OF FELINE ANOMALIES</textPath>
+            </text>
+            <text fill="var(--stamp)" font-family="Libre Baskerville, serif" font-size="10.2" font-weight="700" letter-spacing="1.5">
+              <textPath href="#botArc" startOffset="50%" text-anchor="middle">• BUREAU OF UNHINGED CATS •</textPath>
+            </text>
+            <path d="M90 120 L95 95 L105 106 L115 106 L125 95 L130 120 Q110 135 90 120 Z" fill="none" stroke="var(--stamp)" stroke-width="2.5" />
+            <circle cx="102" cy="113" r="2.2" fill="var(--stamp)" />
+            <circle cx="118" cy="113" r="2.2" fill="var(--stamp)" />
+            <text x="110" y="143" text-anchor="middle" fill="var(--stamp)" font-family="Special Elite, monospace" font-size="10.5" font-weight="700">EST. 1924</text>
+          </svg>
+
+          <!-- Worse Mode Diagonal Stamp -->
+          <div id="breachStamp" class="breach-stamp">CONTAINMENT BREACH</div>
+
+          <!-- Top Header Row -->
+          <div class="relative z-10 flex items-start justify-between pb-2 mb-2 border-b border-[#23241a]/25">
+            <div class="flex items-baseline gap-2 pt-1">
+              <span class="f-label m-0 text-[9px]">NO.</span>
+              <div id="fSerial" contenteditable="true" spellcheck="false" class="font-typewriter text-[26px] font-bold tracking-[0.14em] text-[#1f2217] leading-none">
+                22  00420
+              </div>
+            </div>
+
+            <div class="text-right leading-[1.12]">
+              <div class="font-official text-[13.5px] font-bold tracking-[0.04em] uppercase">
+                Muschimeister Identification Card
+              </div>
+              <div class="font-official text-[10px] font-bold tracking-[0.06em] uppercase mt-0.5 opacity-95">
+                Department of Feline Anomalies
+              </div>
+              <div class="font-official text-[8px] tracking-[0.08em] uppercase opacity-80">
+                Bureau of Unhinged Cats • Edition Cap 2,840
+              </div>
+            </div>
+          </div>
+
+          <!-- Main Body: Left Form (572px) + Right 1:1 Photo Column (216px) -->
+          <div class="relative z-10 flex-1 flex items-stretch gap-[24px] min-h-0">
+            <!-- LEFT COLUMN -->
+            <div class="w-[572px] flex flex-col justify-between">
+              <!-- SURNAME | GIVEN NAME / TITLE -->
+              <div class="grid grid-cols-12 gap-3.5">
+                <div class="col-span-7">
+                  <div id="fSurname" contenteditable="true" spellcheck="false" class="f-line font-typewriter font-bold text-[16px] tracking-[0.04em]">
+                    STATIC-MUSCHI
+                  </div>
+                  <div class="f-label">Surname</div>
+                </div>
+                <div class="col-span-5">
+                  <div id="fGiven" contenteditable="true" spellcheck="false" class="f-line font-typewriter">
+                    Doktor
+                  </div>
+                  <div class="f-label">Given Name / Title</div>
+                </div>
+              </div>
+
+              <!-- COUNTRY OF BIRTH | DATE OF BIRTH -->
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <div id="fCountry" contenteditable="true" spellcheck="false" class="f-line font-typewriter">
+                    Timeline 14
+                  </div>
+                  <div class="f-label">Country of Birth</div>
+                </div>
+                <div>
+                  <div id="fDob" contenteditable="true" spellcheck="false" class="f-line font-typewriter">
+                    Oct 13th 1997
+                  </div>
+                  <div class="f-label">Date of Birth</div>
+                </div>
+              </div>
+
+              <!-- NATIONALITY | COLOR OF EYES -->
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <div id="fNationality" contenteditable="true" spellcheck="false" class="f-line font-typewriter">
+                    Feline-Static
+                  </div>
+                  <div class="f-label">Nationality</div>
+                </div>
+                <div>
+                  <div id="fEyes" contenteditable="true" spellcheck="false" class="f-line font-typewriter">
+                    CRT green
+                  </div>
+                  <div class="f-label">Color of Eyes</div>
+                </div>
+              </div>
+
+              <!-- PORT OF ARRIVAL | STEAMSHIP / VESSEL -->
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <div id="fPort" contenteditable="true" spellcheck="false" class="f-line font-typewriter">
+                    Broken Router
+                  </div>
+                  <div class="f-label">Port of Arrival</div>
+                </div>
+                <div>
+                  <div id="fSteamship" contenteditable="true" spellcheck="false" class="f-line font-typewriter">
+                    S.S. Dust Bunny
+                  </div>
+                  <div class="f-label">Steamship / Vessel</div>
+                </div>
+              </div>
+
+              <!-- DATE ADMITTED | STATUS OF ADMISSION -->
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <div id="fAdmitted" contenteditable="true" spellcheck="false" class="f-line font-typewriter">
+                    Dec 20, 2026
+                  </div>
+                  <div class="f-label">Date Admitted</div>
+                </div>
+                <div>
+                  <div id="fStatus" contenteditable="true" spellcheck="false" class="f-line font-typewriter">
+                    Unlicensed
+                  </div>
+                  <div class="f-label">Status of Admission</div>
+                </div>
+              </div>
+
+              <!-- DEDICATED FIELD NOTES / LORE BOX -->
+              <div class="lore-box mt-1">
+                <div class="f-label m-0 mb-1 flex items-center justify-between text-[7.5px]">
+                  <span>Field Notes / Lore</span>
+                  <span class="opacity-65 tracking-normal font-normal">OFFICIAL REMARKS</span>
+                </div>
+                <div id="fLore" contenteditable="true" spellcheck="false" class="lore-text">
+                  “Hasn’t paid rent in 14 timelines. Still demands respect.”
+                </div>
+              </div>
+
+              <!-- SIGNATURE -->
+              <div class="mt-0.5">
+                <div id="fSignature" contenteditable="true" spellcheck="false" class="f-line font-signature text-[21px] h-[27px] leading-[26px] pl-2 text-[#1b1f29]">
+                  Doktor Static-Muschi
+                </div>
+                <div class="f-label text-center">Signature</div>
+              </div>
+
+              <!-- FOOTER: ORIGINAL + FELINE INSPECTOR -->
+              <div class="flex items-end justify-between pt-1">
+                <div id="fOriginal" class="font-official text-[15px] font-bold tracking-[0.06em] uppercase leading-none">
+                  Original
+                </div>
+                <div class="w-[270px] text-center">
+                  <div class="border-b border-[#23241a]/75 h-[12px]"></div>
+                  <div class="f-label text-center mt-[2px]">Feline Inspector</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT COLUMN: 1:1 SQUARE PHOTO FRAME (210×210) -->
+            <div class="w-[216px] flex flex-col items-center justify-center relative">
+              <div id="photoDropZone" class="photo-box flex items-center justify-center" title="Click or drag & drop a square Muschi photo">
+                <input id="photoInput" type="file" accept="image/*" class="hidden" />
+                <img id="photoPreview" alt="Muschi Portrait" class="photo-img hidden w-full h-full object-cover filter-sepia" />
+
+                <span id="crtBadge" class="hidden font-crt text-[11px] tracking-widest bg-black/75 text-[#69ff7b] px-1.5 py-0.5 rounded absolute top-2 left-2 pointer-events-none">
+                  CRT_FEED
+                </span>
+
+                <!-- Placeholder SVG Cat Silhouette -->
+                <div id="photoPlaceholder" class="text-center p-3 flex flex-col items-center justify-center h-full w-full bg-[#2b2820] text-[#b8b093]">
+                  <svg viewBox="0 0 120 120" class="w-[116px] h-[116px] opacity-85" fill="currentColor" aria-hidden="true">
+                    <path d="M22 42 L34 14 L50 35 Q60 32 70 35 L86 14 L98 42 Q106 58 100 78 Q96 91 84 98 L94 114 L26 114 L36 98 Q24 91 20 78 Q14 58 22 42 Z" />
+                    <circle cx="46" cy="63" r="4.8" fill="#2b2820" />
+                    <circle cx="74" cy="63" r="4.8" fill="#2b2820" />
+                    <polygon points="60,71 54,79 66,79" fill="#2b2820" />
+                  </svg>
+                  <div class="font-typewriter text-[9.5px] tracking-widest uppercase mt-2 opacity-85 leading-tight">
+                    Click / Drop<br />1:1 Muschi Photo
+                  </div>
+                </div>
+              </div>
+
+              <!-- Overlapping Embossed Circular Seal -->
+              <svg viewBox="0 0 100 100" class="w-[82px] h-[82px] absolute bottom-[92px] -left-[34px] pointer-events-none opacity-85 z-20" aria-hidden="true">
+                <circle cx="50" cy="50" r="45" fill="rgba(218,212,186,0.24)" stroke="rgba(40,42,30,0.6)" stroke-width="2" />
+                <circle cx="50" cy="50" r="39" fill="none" stroke="rgba(40,42,30,0.5)" stroke-width="1" stroke-dasharray="2,2" />
+                <text x="50" y="46" text-anchor="middle" fill="rgba(32,35,24,0.78)" font-family="Libre Baskerville, serif" font-size="8.2" font-weight="700">OFFICIAL</text>
+                <text x="50" y="58" text-anchor="middle" fill="rgba(32,35,24,0.78)" font-family="Special Elite, monospace" font-size="9" font-weight="700">SEAL</text>
+              </svg>
+
+              <div class="f-label text-center mt-2.5 opacity-80">Square Portrait (1:1)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTROLS PANEL -->
+    <section class="w-full bg-[#1d1a16] border border-[#3a332a] rounded-xl p-4 sm:p-5 shadow-2xl space-y-4">
+      <!-- Primary Actions -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+        <button id="generateBtn" type="button" class="ctrl-btn sm:col-span-5 py-3 px-4 rounded-lg bg-[#cbb98a] hover:bg-[#dac99c] text-[#171510] font-official font-bold text-sm tracking-wider uppercase shadow">
+          Generate New ID
+        </button>
+        <button id="rerollNameBtn" type="button" class="ctrl-btn sm:col-span-2 py-2.5 px-2 rounded-lg bg-[#29251f] hover:bg-[#363028] border border-[#4a4235] text-[#efe9d9] text-xs font-bold uppercase">
+          Regen Name
+        </button>
+        <button id="rerollLoreBtn" type="button" class="ctrl-btn sm:col-span-2 py-2.5 px-2 rounded-lg bg-[#29251f] hover:bg-[#363028] border border-[#4a4235] text-[#efe9d9] text-xs font-bold uppercase">
+          Regen Lore
+        </button>
+        <button id="worseBtn" type="button" class="ctrl-btn sm:col-span-3 py-2.5 px-3 rounded-lg bg-[#521717] hover:bg-[#6e1f1f] border border-[#912f2f] text-[#ffc0c0] text-xs font-bold tracking-wider uppercase">
+          ⚠ Make It Worse
+        </button>
+      </div>
+
+      <!-- Name Formula Selector -->
+      <div class="pt-2 border-t border-[#2f2a22]">
+        <div class="text-[10px] uppercase tracking-[0.18em] text-[#9c937c] mb-1.5">Name Formula</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button type="button" data-formula="all" class="formula-btn ctrl-btn py-1.5 px-2 rounded text-xs font-bold border border-[#cbb98a] bg-[#cbb98a]/20 text-[#efe9d9]">All</button>
+          <button type="button" data-formula="classic" class="formula-btn ctrl-btn py-1.5 px-2 rounded text-xs font-bold border border-[#3d372e] bg-[#141210] text-[#a9a087]">Classic</button>
+          <button type="button" data-formula="german" class="formula-btn ctrl-btn py-1.5 px-2 rounded text-xs font-bold border border-[#3d372e] bg-[#141210] text-[#a9a087]">German-ish</button>
+          <button type="button" data-formula="chaos" class="formula-btn ctrl-btn py-1.5 px-2 rounded text-xs font-bold border border-[#3d372e] bg-[#141210] text-[#a9a087]">Pure Chaos</button>
+        </div>
+      </div>
+
+      <!-- Tint, Filter, Upload -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-[#2f2a22]">
+        <div>
+          <div class="text-[10px] uppercase tracking-[0.18em] text-[#9c937c] mb-1.5">Card Tint</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-tint-btn="olive" class="tint-btn ctrl-btn py-1.5 px-1 rounded text-[11px] font-bold border border-[#cbb98a] bg-[#cbb98a]/20 text-[#efe9d9]">Olive</button>
+            <button type="button" data-tint-btn="rose" class="tint-btn ctrl-btn py-1.5 px-1 rounded text-[11px] font-bold border border-[#3d372e] bg-[#141210] text-[#a9a087]">Rose</button>
+            <button type="button" data-tint-btn="slate" class="tint-btn ctrl-btn py-1.5 px-1 rounded text-[11px] font-bold border border-[#3d372e] bg-[#141210] text-[#a9a087]">Slate</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-[10px] uppercase tracking-[0.18em] text-[#9c937c] mb-1.5">Photo Filter</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-filter="sepia" class="filter-btn ctrl-btn py-1.5 px-1 rounded text-[11px] font-bold border border-[#cbb98a] bg-[#cbb98a]/20 text-[#efe9d9]">Sepia</button>
+            <button type="button" data-filter="crt" class="filter-btn ctrl-btn py-1.5 px-1 rounded text-[11px] font-bold border border-[#3d372e] bg-[#141210] text-[#a9a087]">CRT</button>
+            <button type="button" data-filter="original" class="filter-btn ctrl-btn py-1.5 px-1 rounded text-[11px] font-bold border border-[#3d372e] bg-[#141210] text-[#a9a087]">Original</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col justify-end">
+          <div class="flex gap-2">
+            <button id="uploadBtn" type="button" class="ctrl-btn flex-1 py-1.5 px-3 rounded border border-[#5e5444] bg-[#29251f] hover:border-[#cbb98a] text-[#efe9d9] text-xs font-bold uppercase">
+              Upload Muschi Photo
+            </button>
+            <button id="clearPhotoBtn" type="button" class="hidden ctrl-btn py-1.5 px-2.5 rounded border border-[#6e2a2a] bg-[#361717] text-[#ffc0c0] text-xs font-bold" title="Remove photo">
+              ✕
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Export Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-[#2f2a22]">
+        <button id="copyBtn" type="button" class="ctrl-btn py-2.5 px-4 rounded-lg bg-[#29251f] hover:bg-[#363028] border border-[#4a4235] text-[#efe9d9] text-xs font-bold tracking-wider uppercase">
+          ⧉ Copy Name + Lore
+        </button>
+        <button id="downloadBtn" type="button" class="ctrl-btn py-2.5 px-4 rounded-lg bg-[#8c2d25] hover:bg-[#a6362c] border border-[#b5453b] text-[#f5ede6] text-xs font-bold tracking-wider uppercase shadow">
+          ↓ Download ID Card (PNG • 1600×1010)
+        </button>
+      </div>
+    </section>
+
+    <footer id="comboFooter" class="text-[11px] text-[#8a826d] tracking-wider text-center">
+      UNIQUE LORE COMBINATIONS: 50,000+ // EDITION CAP: 2,840 PCS • LOCAL GENERATION
+    </footer>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 bg-[#1d1a16] border border-[#cbb98a] text-[#efe9d9] text-xs font-bold tracking-widest uppercase px-4 py-2.5 rounded shadow-xl">
+    Copied
+  </div>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // RESPONSIVE FIXED-ASPECT SCALING (880×556)
+      // =========================================================================
+      const CARD_W = 880;
+      const CARD_H = 556;
+      const scaleStage = document.getElementById('scaleStage');
+      const scaleInner = document.getElementById('scaleInner');
+
+      function updateCardScale() {
+        const available = scaleStage.clientWidth;
+        const scale = Math.min(1, available / CARD_W);
+        scaleInner.style.transform = `scale(${scale})`;
+        scaleStage.style.height = `${Math.round(CARD_H * scale)}px`;
+      }
+
+      window.addEventListener('resize', updateCardScale);
+      window.addEventListener('load', updateCardScale);
+
+      // =========================================================================
+      // NAME WORD BANKS
+      // =========================================================================
+      const TITLES = [
+        'Der', 'Die', 'Doktor', 'Meister', 'Lord', 'Captain', 'Professor', 'Baron',
+        'King', 'Queen', 'Herr', 'Frau', 'Agent', 'Glitch-'
+      ];
+
+      const ADJECTIVES = [
+        'Glitch', 'Void', 'Static', 'Neon', 'Rotten', 'Holy', 'Cursed', 'Soft',
+        'Aggressive', 'Sleepy', 'Feral', 'Digital', 'Moldy', 'Shiny', 'Broken',
+        'Eternal', 'Tiny', 'Massive', 'Damp', 'Tax-Evading', 'Suspicious', 'Soggy'
+      ];
+
+      const GERMAN_PREFIXES = [
+        'Neon', 'Schwarz', 'Nacht', 'Staub', 'Blitz', 'Klang', 'Geist', 'Schatten',
+        'Keller', 'Rausch', 'Müll', 'Stahl', 'Eis', 'Luft', 'Funk', 'Schimmel'
+      ];
+
+      const CAT_WORDS = [
+        'Muschi', 'Katze', 'Mietz', 'Pfote', 'Schnurr', 'Claw', 'Whisker', 'Mew',
+        'Purr', 'Fang', 'Belly', 'Bean', 'Kralle', 'Schnauze'
+      ];
+
+      const SUFFIXES = [
+        '-meister', '-lord', '-fresser', '-void', '-glitch', '-cat', '-beast',
+        '-entity', '-3000', '-xl', '-jr', '-tron', '-geist', '-exe'
+      ];
+
+      const CHAOS_WORDS = [
+        'VHS', 'CRT', 'WiFi', 'Soup', 'Concrete', 'Cable', 'Microwave', 'Parking',
+        'Asbestos', 'Dial-Up', 'Dumpster', 'Printer', 'Kebab', 'Tupperware', 'Beeper',
+        'Subwoofer', 'Thermostat', 'Pigeon', 'Receipt', 'Siren'
+      ];
+
+      // =========================================================================
+      // CARD METADATA BANKS
+      // =========================================================================
+      const COUNTRIES = [
+        'Timeline 14', 'Bavaria-Null', 'Behind the Sofa', 'Static Void',
+        'Sector 9 Kitchen', 'Leipzig Basement', 'Channel 3', 'Old VHS Vault',
+        'Alley of Doubt', 'Upper Crawlspace', 'Republic of Dust', 'Tile 09'
+      ];
+
+      const DOBS = [
+        'Oct 13th 1997', 'Feb 30th 1924', 'Nov 2nd 1989', 'Apr 1st 1999',
+        'Jul 19th 1978', 'Mar 28th 1903', '03:00 AM, Unknown', 'Dec 1st 1994'
+      ];
+
+      const NATIONALITIES = [
+        'Feline-Static', 'Pure Chaos', 'Unregistered', 'Sub-Basement',
+        'Analog-German', 'Low-Bitrate', 'Liminal Stray', 'Void Citizen'
+      ];
+
+      const EYE_COLORS = [
+        'CRT green', 'judgmental amber', 'static', 'missing', 'void black',
+        'burnt sepia', 'dial-up blue', 'fluorescent', 'mismatched'
+      ];
+
+      const PORTS = [
+        'Broken Router', 'Vent Shaft 3', 'Laundry Basket', 'Under the Couch',
+        'Alley Door #4', 'Subway Grate 9', 'VHS Slot B', 'Rooftop Vent'
+      ];
+
+      const STEAMSHIPS = [
+        'S.S. Dust Bunny', 'M.S. Static', 'H.M.S. Hairball', 'S.S. Broken Charger',
+        'M.V. Dial-Up', 'S.S. Liminal', 'F.V. Tuna Can'
+      ];
+
+      const STATUSES = [
+        'Unlicensed', 'Permanent', 'On Probation', 'Pending Audit',
+        'Tax Exempt', 'Do Not Pet', 'Questionable'
+      ];
+
+      // =========================================================================
+      // PROCEDURAL NON-REPETITIVE LORE ENGINE (25+ / 25+ / 20+ => 15,000+ combos)
+      // =========================================================================
+      const LORE_ACTIONS = [
+        'Hasn’t paid rent involving',
+        'Hoards stolen',
+        'Leads a quiet syndicate built around',
+        'Communicates exclusively through',
+        'Files quarterly taxes using',
+        'Refuses to enter rooms containing',
+        'Claimed diplomatic immunity over',
+        'Smells faintly of',
+        'Keeps a handwritten ledger of',
+        'Banned from three laundromats over',
+        'Operates at 3:00 AM fueled by',
+        'Stared unblinking for six hours at',
+        'Owns a 4% stake in',
+        'Confiscated and buried',
+        'Demands notarized tribute in the form of',
+        'Insists gravity does not apply to',
+        'Conducts unauthorized audits of',
+        'Replaced their birth certificate with',
+        'Speaks fluency in',
+        'Trades illicit favors for',
+        'Secretly broadcasts hums through',
+        'Survived since Tuesday solely on',
+        'Was formally indicted regarding',
+        'Appointed themselves regional manager of',
+        'Memorized your WiFi password just to monitor'
+      ];
+
+      const LORE_OBJECTS = [
+        'three dust bunnies and one broken charger',
+        'unpaid parking tickets from 1998',
+        'a haunted vending machine in Leipzig',
+        '14 lost left socks and mild regret',
+        'lukewarm tap water and unanswered emails',
+        'damp cardboard and dial-up modem static',
+        'expired yogurt lids and tiny brass screws',
+        'unlabeled VHS tapes found behind the fridge',
+        'every ceramic mug within paw’s reach',
+        'low-bitrate purring and fluorescent hums',
+        'a cracked CRT monitor broadcasting snow',
+        'wet receipts from an abandoned hardware store',
+        'the hallway thermostat set to 11°C',
+        'half a lukewarm kebab and two AA batteries',
+        'a plastic bag defeated on points',
+        'legacy firmware with zero security patches',
+        'six tangled USB cables from nowhere',
+        'the concept of personal boundaries',
+        'a burnt toast crust deemed sacred',
+        'your browser history from last Thursday',
+        'three loose floorboards in the attic',
+        'an expired library card from Timeline 9',
+        'the neighbor’s suspiciously quiet fern',
+        'two crumbs, spite, and a burner phone',
+        'a shoebox full of bent paperclips'
+      ];
+
+      const LORE_CLOSERS = [
+        'Still demands respect.',
+        'Looks fluffy. Isn’t.',
+        'Has never once been sorry.',
+        'Refuses to elaborate.',
+        'Will bite ankles on principle.',
+        'The void blinked first.',
+        'Do not make sudden eye contact.',
+        'Claims it was “already broken.”',
+        'Maintains impeccable posture.',
+        'Technically illegal to pet.',
+        'Still waiting for an apology.',
+        'Blinks one eye at a time.',
+        'Currently under mild suspicion.',
+        'Answers only to heavy sighs.',
+        'Considers the law a suggestion.',
+        'Not licensed in this zip code.',
+        'Will knock it off the table anyway.',
+        'Pretends not to hear you.',
+        'Files complaints in hairball format.',
+        'Believes it owns the lease.'
+      ];
+
+      const LORE_OFFENSES = [
+        'petty loitering',
+        'tax-exempt staring',
+        'unauthorized purring',
+        'tabletop sabotage',
+        'emotional auditing',
+        'unlicensed loafing',
+        'keyboard occupation',
+        'midnight sprinting',
+        'sock embezzlement',
+        'router tampering',
+        'fridge surveillance',
+        'noise complaints at 3AM',
+        'illegal toe-bean display',
+        'unpaid hallway tolls',
+        'suspicious silence',
+        'chronic sighing',
+        'minor structural haunting',
+        'static interference',
+        'furniture claiming',
+        'refusal to acknowledge “no”'
+      ];
+
+      const LORE_PLACES = [
+        'the spin cycle',
+        'Channel 3',
+        'Sector 9 kitchen',
+        'the attic crawlspace',
+        'Leipzig bus stop #4',
+        'under the radiator',
+        'the haunted laundromat',
+        'Behind the Sofa',
+        'Port 8080',
+        'the upper cabinet',
+        'an unlicensed kiosk',
+        'Alley Door #4',
+        'the breakroom microwave',
+        'basement stairwell B',
+        'the WiFi dead zone',
+        'Tile 09',
+        'the bathroom doorframe',
+        'VHS Vault 2',
+        'the window ledge',
+        'timeline 14'
+      ];
+
+      const LORE_STATUS_TAGS = [
+        'a harmless housecat',
+        'mildly cooperative',
+        'retired from crime',
+        'temporarily asleep',
+        'a clerical error',
+        'low-priority',
+        'house-trained',
+        'emotionally stable',
+        'on probation',
+        'partially domesticated'
+      ];
+
+      // 'Make It Worse' Unhinged Escalation Banks (20+ each)
+      const WORSE_OPENERS = [
+        'CONTAINMENT ADVISORY:',
+        'WARNING:',
+        'INCIDENT LOG:',
+        'DO NOT PERCEIVE:',
+        'REVOKED ENTITY:',
+        'RED NOTICE:',
+        'SYSTEM FAULT:',
+        'EVACUATE NEAR:',
+        'AUDIT ALERT:',
+        'SEAL BROKEN:',
+        'SIGNAL LOST:',
+        'QUARANTINE:',
+        'CORRUPTED RECORD:',
+        'URGENT MEMO:',
+        'LEVEL-5 ANOMALY:',
+        'VOID REPORT:',
+        'BUREAU NOTICE:',
+        'DOSSIER FLAGGED:',
+        'CODE AMBER:',
+        'UNCONFIRMED:'
+      ];
+
+      const WORSE_ANOMALIES = [
+        'Replaced all internal organs with TV static and unpaid tickets',
+        'Consumes unused RAM, loose screws, and remaining dignity',
+        'Not a cat—an administrative error wearing damp whiskers',
+        'Broadcasting forbidden frequencies from behind the sofa',
+        'Chewing steadily through the fiber-optic cable of fate',
+        'Moves 3 millimeters closer to the router every time you blink',
+        'Legally declared your bedroom a sovereign tax haven',
+        'Whispered the exact date the fridge will fail, then yawned',
+        'Absorbs fluorescent hums and emits low-grade dread',
+        'Found standing upright near the microwave at 03:41 AM',
+        'Holds 11 teeth, zero remorse, and an encrypted burner phone',
+        'Feeds strictly on 4AM footsteps and expired yogurt fumes',
+        'Erased its own file from the registry using only spite',
+        'Stares directly through drywall with unblinking phosphor eyes',
+        'Left wet pawprints on the ceiling and refused questions',
+        'Banshee clearance revoked after “The Toaster Incident”',
+        'Emits a faint 60Hz buzz that voids electronics warranties',
+        'Has been legally classified as a minor atmospheric disturbance',
+        'Filed a counter-suit against gravity and won by default',
+        'Refuses to age out of pure bureaucratic stubbornness'
+      ];
+
+      const WORSE_CLOSERS = [
+        'Do not feed after static.',
+        'Lock the router.',
+        'Eye contact voids your lease.',
+        'Inspectors have stopped replying.',
+        'All bells removed for safety.',
+        'Do not answer the purring.',
+        'Keep windows latched.',
+        'No refunds. No appeals.',
+        'Still demanding tuna.',
+        'Treat as armed and sleepy.',
+        'Pretend you didn’t see it.',
+        'Shred this card immediately.',
+        'It already knows your PIN.',
+        'Authority permanently revoked.',
+        'Do not turn off the lights.',
+        'Recordings show only snow.',
+        'Assume it is listening.',
+        'Remain calm and walk away.',
+        'Leave one sock as tribute.',
+        'God cannot help this file.'
+      ];
+
+      const WORSE_STAMPS = ['CONTAINMENT BREACH', 'DO NOT PET', 'REJECTED', 'ANOMALY'];
+
+      const TINTS = {
+        olive: { bg1: '#d4cea8', bg2: '#beb78e', bg3: '#a69e73', ink: '#1d2016', stamp: 'rgba(162,34,28,0.46)', border: '#78714e', loreBg: 'rgba(248,243,228,0.62)' },
+        rose:  { bg1: '#e8c8c3', bg2: '#d6ada6', bg3: '#c18f88', ink: '#291715', stamp: 'rgba(122,20,20,0.50)', border: '#8c5c56', loreBg: 'rgba(252,240,238,0.62)' },
+        slate: { bg1: '#c8d2d4', bg2: '#aebbc0', bg3: '#94a5ad', ink: '#151e23', stamp: 'rgba(145,32,32,0.46)', border: '#5f717a', loreBg: 'rgba(238,244,246,0.62)' }
+      };
+
+      // =========================================================================
+      // STATE & HELPERS
+      // =========================================================================
+      const state = {
+        formula: 'all',
+        tint: 'olive',
+        filter: 'sepia',
+        worse: false,
+        photoImg: null,
+        edition: 420
+      };
+
+      const recentLores = new Set();
+      const MAX_RECENT = 200;
+
+      const $ = (id) => document.getElementById(id);
+      const cardEl = $('idCard');
+      const photoPreview = $('photoPreview');
+      const photoPlaceholder = $('photoPlaceholder');
+      const photoInput = $('photoInput');
+      const clearPhotoBtn = $('clearPhotoBtn');
+      const crtBadge = $('crtBadge');
+      const breachStamp = $('breachStamp');
+
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      const pad5 = (n) => String(Math.max(1, Math.min(2840, Number(n) || 1))).padStart(5, '0');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.remove('opacity-0', 'translate-y-2');
+        t.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          t.classList.add('opacity-0', 'translate-y-2');
+          t.classList.remove('opacity-100', 'translate-y-0');
+        }, 2100);
+      }
+
+      function generateUniqueLore(worse = state.worse) {
+        let lore = '';
+        for (let attempt = 0; attempt < 25; attempt++) {
+          if (worse) {
+            lore = `${pick(WORSE_OPENERS)} ${pick(WORSE_ANOMALIES)}. ${pick(WORSE_CLOSERS)}`;
+          } else {
+            const tpl = Math.floor(Math.random() * 3);
+            if (tpl === 0) {
+              lore = `${pick(LORE_ACTIONS)} ${pick(LORE_OBJECTS)}. ${pick(LORE_CLOSERS)}`;
+            } else if (tpl === 1) {
+              lore = `Wanted for ${pick(LORE_OFFENSES)} near ${pick(LORE_PLACES)}. ${pick(LORE_CLOSERS)}`;
+            } else {
+              lore = `Officially listed as ${pick(LORE_STATUS_TAGS)}, though it ${pick(LORE_ACTIONS).toLowerCase()} ${pick(LORE_OBJECTS)}.`;
+            }
+          }
+          if (!recentLores.has(lore)) {
+            recentLores.add(lore);
+            if (recentLores.size > MAX_RECENT) {
+              const first = recentLores.values().next().value;
+              recentLores.delete(first);
+            }
+            break;
+          }
+        }
+        return lore;
+      }
+
+      function generateName(formulaChoice = state.formula, worse = state.worse) {
+        const chosen = formulaChoice === 'all' ? pick(['classic', 'german', 'chaos']) : formulaChoice;
+        let given = '';
+        let surname = '';
+
+        if (chosen === 'classic') {
+          given = pick(TITLES);
+          surname = `${pick(ADJECTIVES)} ${pick(CAT_WORDS)}${Math.random() > 0.25 ? pick(SUFFIXES) : ''}`;
+        } else if (chosen === 'german') {
+          given = pick(TITLES);
+          surname = `${pick(GERMAN_PREFIXES)}${pick(CAT_WORDS).toLowerCase()}${pick(SUFFIXES)}`;
+        } else {
+          given = pick(CHAOS_WORDS);
+          surname = `${pick(ADJECTIVES)} ${pick(CAT_WORDS)}${pick(SUFFIXES)}`;
+        }
+
+        if (worse) {
+          given = given.toUpperCase();
+          surname = surname.toUpperCase();
+        }
+        return { given, surname };
+      }
+
+      function applyWorse(active) {
+        state.worse = active;
+        cardEl.classList.toggle('worse-active', active);
+        const orig = $('fOriginal');
+        if (active) {
+          breachStamp.textContent = pick(WORSE_STAMPS);
+          orig.textContent = 'VOID / REVOKED';
+          orig.style.color = '#8f1616';
+        } else {
+          orig.textContent = 'Original';
+          orig.style.color = '';
+        }
+      }
+
+      // Shrink lore text until it fits the fixed-height box (no more clipped edits)
+      function fitLore() {
+        const el = $('fLore');
+        let size = 12.2;
+        el.style.fontSize = size + 'px';
+        while (el.scrollHeight > el.clientHeight + 1 && size > 8) {
+          size -= 0.3;
+          el.style.fontSize = size.toFixed(1) + 'px';
+        }
+      }
+      $('fLore').addEventListener('input', fitLore);
+
+      function generateAll() {
+        applyWorse(false);
+        state.edition = Math.floor(Math.random() * 2840) + 1;
+        $('fSerial').textContent = `22  ${pad5(state.edition)}`;
+
+        const { given, surname } = generateName(state.formula, false);
+        $('fGiven').textContent = given;
+        $('fSurname').textContent = surname.toUpperCase();
+        $('fCountry').textContent = pick(COUNTRIES);
+        $('fDob').textContent = pick(DOBS);
+        $('fNationality').textContent = pick(NATIONALITIES);
+        $('fEyes').textContent = pick(EYE_COLORS);
+        $('fPort').textContent = pick(PORTS);
+        $('fSteamship').textContent = pick(STEAMSHIPS);
+        $('fAdmitted').textContent = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        $('fStatus').textContent = pick(STATUSES);
+        $('fLore').textContent = `“${generateUniqueLore(false)}”`;
+        $('fSignature').textContent = `${given} ${surname}`;
+        fitLore();
+      }
+
+      // =========================================================================
+      // EVENT LISTENERS
+      // =========================================================================
+      $('generateBtn').addEventListener('click', generateAll);
+
+      $('rerollNameBtn').addEventListener('click', () => {
+        const { given, surname } = generateName(state.formula, state.worse);
+        $('fGiven').textContent = given;
+        $('fSurname').textContent = surname.toUpperCase();
+        $('fSignature').textContent = `${given} ${surname}`;
+      });
+
+      $('rerollLoreBtn').addEventListener('click', () => {
+        $('fLore').textContent = `“${generateUniqueLore(state.worse)}”`;
+        fitLore();
+      });
+
+      $('worseBtn').addEventListener('click', () => {
+        applyWorse(true);
+        const { given, surname } = generateName(state.formula, true);
+        $('fGiven').textContent = given;
+        $('fSurname').textContent = surname;
+        $('fStatus').textContent = 'Containment Breach';
+        $('fLore').textContent = `“${generateUniqueLore(true)}”`;
+        $('fSignature').textContent = `${given} ${surname}`;
+        fitLore();
+      });
+
+      document.querySelectorAll('.formula-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.formula = btn.dataset.formula;
+          document.querySelectorAll('.formula-btn').forEach((b) => {
+            b.className = 'formula-btn ctrl-btn py-1.5 px-2 rounded text-xs font-bold border border-[#3d372e] bg-[#141210] text-[#a9a087]';
+          });
+          btn.className = 'formula-btn ctrl-btn py-1.5 px-2 rounded text-xs font-bold border border-[#cbb98a] bg-[#cbb98a]/20 text-[#efe9d9]';
+        });
+      });
+
+      document.querySelectorAll('.tint-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.tint = btn.dataset.tintBtn;
+          cardEl.setAttribute('data-tint', state.tint);
+          document.querySelectorAll('.tint-btn').forEach((b) => {
+            b.className = 'tint-btn ctrl-btn py-1.5 px-1 rounded text-[11px] font-bold border border-[#3d372e] bg-[#141210] text-[#a9a087]';
+          });
+          btn.className = 'tint-btn ctrl-btn py-1.5 px-1 rounded text-[11px] font-bold border border-[#cbb98a] bg-[#cbb98a]/20 text-[#efe9d9]';
+        });
+      });
+
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.dataset.filter;
+          photoPreview.classList.remove('filter-sepia', 'filter-crt', 'filter-original');
+          photoPreview.classList.add(`filter-${state.filter}`);
+          crtBadge.classList.toggle('hidden', state.filter !== 'crt' || !state.photoImg);
+          document.querySelectorAll('.filter-btn').forEach((b) => {
+            b.className = 'filter-btn ctrl-btn py-1.5 px-1 rounded text-[11px] font-bold border border-[#3d372e] bg-[#141210] text-[#a9a087]';
+          });
+          btn.className = 'filter-btn ctrl-btn py-1.5 px-1 rounded text-[11px] font-bold border border-[#cbb98a] bg-[#cbb98a]/20 text-[#efe9d9]';
+        });
+      });
+
+      function loadPhoto(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('Please select a valid image file');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            state.photoImg = img;
+            photoPreview.src = ev.target.result;
+            photoPreview.classList.remove('hidden');
+            photoPlaceholder.classList.add('hidden');
+            clearPhotoBtn.classList.remove('hidden');
+            crtBadge.classList.toggle('hidden', state.filter !== 'crt');
+            showToast('1:1 Muschi photo loaded');
+          };
+          img.onerror = () => showToast('Failed to load image');
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => showToast('Failed to read file');
+        reader.readAsDataURL(file);
+      }
+
+      const dropZone = $('photoDropZone');
+      $('uploadBtn').addEventListener('click', () => photoInput.click());
+      dropZone.addEventListener('click', () => photoInput.click());
+      photoInput.addEventListener('change', (e) => loadPhoto(e.target.files[0]));
+      dropZone.addEventListener('dragover', (e) => e.preventDefault());
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        loadPhoto(e.dataTransfer.files[0]);
+      });
+      clearPhotoBtn.addEventListener('click', () => {
+        state.photoImg = null;
+        photoInput.value = '';
+        photoPreview.src = '';
+        photoPreview.classList.add('hidden');
+        photoPlaceholder.classList.remove('hidden');
+        clearPhotoBtn.classList.add('hidden');
+        crtBadge.classList.add('hidden');
+        showToast('Photo removed');
+      });
+
+      // Copy Name + Lore (execCommand for iframe safety)
+      $('copyBtn').addEventListener('click', () => {
+        const serial = $('fSerial').textContent.trim();
+        const name = `${$('fGiven').textContent.trim()} ${$('fSurname').textContent.trim()}`;
+        const lore = $('fLore').textContent.trim();
+        const text = `${name} [NO. ${serial}]\n${lore}`;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Name + Lore copied');
+        } catch (err) {
+          showToast('Copy failed');
+        } finally {
+          document.body.removeChild(ta);
+        }
+      });
+
+      // =========================================================================
+      // HIGH-RES 1600×1010 CANVAS PNG EXPORTER (1:1 Square Photo + Wrapped Lore)
+      // =========================================================================
+      function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
+        const words = text.split(/\s+/).filter(Boolean);
+        let line = '';
+        let lines = 0;
+        for (let i = 0; i < words.length; i++) {
+          const testLine = line ? `${line} ${words[i]}` : words[i];
+          if (ctx.measureText(testLine).width > maxWidth && line) {
+            ctx.fillText(line, x, y);
+            line = words[i];
+            y += lineHeight;
+            lines++;
+            if (lines >= maxLines - 1) {
+              const remainder = words.slice(i + 1).join(' ');
+              const finalLine = remainder ? `${line} ${remainder}` : line;
+              ctx.fillText(finalLine, x, y, maxWidth);
+              return;
+            }
+          } else {
+            line = testLine;
+          }
+        }
+        if (line) ctx.fillText(line, x, y, maxWidth);
+      }
+
+      // Fallback only: used if the DOM-based export below is unavailable (e.g. offline)
+      function legacyExport() {
+        try {
+          const c = document.createElement('canvas');
+          const W = 1600;
+          const H = 1010;
+          c.width = W;
+          c.height = H;
+          const ctx = c.getContext('2d');
+          const pal = TINTS[state.tint] || TINTS.olive;
+
+          // Parchment base
+          const grad = ctx.createRadialGradient(W * 0.28, H * 0.22, 80, W * 0.5, H * 0.5, W * 0.72);
+          grad.addColorStop(0, pal.bg1);
+          grad.addColorStop(0.56, pal.bg2);
+          grad.addColorStop(1, pal.bg3);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+
+          // Guilloché security waves
+          ctx.strokeStyle = 'rgba(60, 64, 42, 0.12)';
+          ctx.lineWidth = 1.5;
+          for (let y = 18; y < H; y += 17) {
+            ctx.beginPath();
+            for (let x = 0; x <= W; x += 24) {
+              const wy = y + Math.sin(x * 0.015 + y * 0.04) * 5;
+              if (x === 0) ctx.moveTo(x, wy);
+              else ctx.lineTo(x, wy);
+            }
+            ctx.stroke();
+          }
+
+          // Outer border
+          ctx.strokeStyle = pal.border;
+          ctx.lineWidth = 10;
+          ctx.strokeRect(5, 5, W - 10, H - 10);
+
+          // Top-left Serial
+          ctx.fillStyle = pal.ink;
+          ctx.font = 'bold 16px "Libre Baskerville", serif';
+          ctx.fillText('NO.', 64, 78);
+          ctx.font = 'bold 48px "Special Elite", monospace';
+          ctx.fillText($('fSerial').textContent.trim(), 112, 84);
+
+          // Top-right Official Header
+          ctx.textAlign = 'right';
+          ctx.font = 'bold 25px "Libre Baskerville", serif';
+          ctx.fillText('MUSCHIMEISTER IDENTIFICATION CARD', W - 64, 62);
+          ctx.font = 'bold 19px "Libre Baskerville", serif';
+          ctx.fillText('DEPARTMENT OF FELINE ANOMALIES', W - 64, 88);
+          ctx.font = '15px "Libre Baskerville", serif';
+          ctx.fillText('BUREAU OF UNHINGED CATS • EDITION CAP 2,840', W - 64, 110);
+          ctx.textAlign = 'left';
+
+          const lx = 64;
+          const lw = 980;
+          const half = (lw - 42) / 2;
+
+          const drawField = (val, label, x, y, w, font = '29px "Special Elite", monospace', center = false) => {
+            ctx.fillStyle = pal.ink;
+            ctx.font = font;
+            ctx.fillText(val, x + 6, y - 9, w - 12);
+            ctx.strokeStyle = 'rgba(30,32,22,0.75)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + w, y);
+            ctx.stroke();
+            ctx.font = 'bold 13px "Libre Baskerville", serif';
+            if (center) {
+              ctx.textAlign = 'center';
+              ctx.fillText(label.toUpperCase(), x + w / 2, y + 19);
+              ctx.textAlign = 'left';
+            } else {
+              ctx.fillText(label.toUpperCase(), x + 2, y + 19);
+            }
+          };
+
+          drawField($('fSurname').textContent.trim(), 'Surname', lx, 178, lw * 0.58, 'bold 32px "Special Elite", monospace');
+          drawField($('fGiven').textContent.trim(), 'Given Name / Title', lx + lw * 0.58 + 30, 178, lw * 0.42 - 30, '29px "Special Elite", monospace');
+          drawField($('fCountry').textContent.trim(), 'Country of Birth', lx, 258, half);
+          drawField($('fDob').textContent.trim(), 'Date of Birth', lx + half + 42, 258, half);
+          drawField($('fNationality').textContent.trim(), 'Nationality', lx, 338, half);
+          drawField($('fEyes').textContent.trim(), 'Color of Eyes', lx + half + 42, 338, half);
+          drawField($('fPort').textContent.trim(), 'Port of Arrival', lx, 418, half);
+          drawField($('fSteamship').textContent.trim(), 'Steamship / Vessel', lx + half + 42, 418, half);
+          drawField($('fAdmitted').textContent.trim(), 'Date Admitted', lx, 498, half);
+          drawField($('fStatus').textContent.trim(), 'Status of Admission', lx + half + 42, 498, half);
+
+          // Dedicated FIELD NOTES / LORE Box
+          ctx.fillStyle = pal.loreBg;
+          ctx.fillRect(lx, 542, lw, 148);
+          ctx.strokeStyle = 'rgba(35,38,26,0.78)';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(lx, 542, lw, 148);
+          ctx.fillStyle = pal.ink;
+          ctx.font = 'bold 14px "Libre Baskerville", serif';
+          ctx.fillText('FIELD NOTES / LORE', lx + 16, 569);
+          ctx.font = 'italic 23px "Special Elite", monospace';
+          wrapText(ctx, $('fLore').textContent.trim(), lx + 16, 606, lw - 32, 31, 3);
+
+          // Signature
+          drawField($('fSignature').textContent.trim(), 'Signature', lx, 804, lw, '38px "Dancing Script", cursive', true);
+
+          // Footer
+          ctx.font = 'bold 28px "Libre Baskerville", serif';
+          ctx.fillStyle = state.worse ? '#8f1616' : pal.ink;
+          ctx.fillText(state.worse ? 'VOID / REVOKED' : 'ORIGINAL', lx, 926);
+          ctx.strokeStyle = 'rgba(30,32,22,0.75)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(lx + 470, 918);
+          ctx.lineTo(lx + lw, 918);
+          ctx.stroke();
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 14px "Libre Baskerville", serif';
+          ctx.fillStyle = pal.ink;
+          ctx.fillText('FELINE INSPECTOR', lx + 725, 942);
+          ctx.textAlign = 'left';
+
+          // Right-side 1:1 Square Portrait Frame (420×420)
+          const px = 1110;
+          const py = 270;
+          const ps = 420;
+          ctx.fillStyle = '#23211b';
+          ctx.fillRect(px, py, ps, ps);
+          ctx.strokeStyle = '#2b2921';
+          ctx.lineWidth = 6;
+          ctx.strokeRect(px, py, ps, ps);
+
+          if (state.photoImg) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(px + 3, py + 3, ps - 6, ps - 6);
+            ctx.clip();
+            if (state.worse) {
+              ctx.filter = 'contrast(1.62) brightness(0.85) saturate(0.85) sepia(0.55) hue-rotate(-32deg)';
+            } else if (state.filter === 'sepia') {
+              ctx.filter = 'sepia(0.88) contrast(1.16) brightness(0.92) grayscale(0.28)';
+            } else if (state.filter === 'crt') {
+              ctx.filter = 'contrast(1.38) brightness(0.95) saturate(0.45) sepia(0.38) hue-rotate(68deg)';
+            }
+            const iw = state.photoImg.width;
+            const ih = state.photoImg.height;
+            const scale = Math.max(ps / iw, ps / ih);
+            const dw = iw * scale;
+            const dh = ih * scale;
+            ctx.drawImage(state.photoImg, px + (ps - dw) / 2, py + (ps - dh) / 2, dw, dh);
+            ctx.restore();
+          } else {
+            ctx.fillStyle = '#b8b093';
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 24px "Special Elite", monospace';
+            ctx.fillText('NO PHOTO (1:1)', px + ps / 2, py + ps / 2);
+            ctx.textAlign = 'left';
+          }
+
+          ctx.fillStyle = pal.ink;
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 13px "Libre Baskerville", serif';
+          ctx.fillText('SQUARE PORTRAIT (1:1)', px + ps / 2, py + ps + 28);
+          ctx.textAlign = 'left';
+
+          // Overlapping Red Ink Official Stamp
+          ctx.save();
+          ctx.translate(1070, 445);
+          ctx.rotate(state.worse ? -0.4 : -0.2);
+          ctx.strokeStyle = pal.stamp;
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.arc(0, 0, 162, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, 110, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = pal.stamp;
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 19px "Libre Baskerville", serif';
+          ctx.fillText('DEPT. OF FELINE ANOMALIES', 0, -126);
+          ctx.fillText('BUREAU OF UNHINGED CATS', 0, 142);
+          ctx.font = 'bold 24px "Special Elite", monospace';
+          ctx.fillText('EST. 1924', 0, 8);
+          ctx.restore();
+
+          // Worse diagonal stamp
+          if (state.worse) {
+            ctx.save();
+            ctx.translate(580, 455);
+            ctx.rotate(-0.26);
+            ctx.strokeStyle = 'rgba(168,22,22,0.9)';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(-280, -48, 560, 96);
+            ctx.fillStyle = 'rgba(168,22,22,0.92)';
+            ctx.font = 'bold 44px "Special Elite", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(breachStamp.textContent, 0, 16);
+            ctx.restore();
+          }
+
+          const link = document.createElement('a');
+          link.download = `muschimeister-id-${pad5(state.edition)}.png`;
+          link.href = c.toDataURL('image/png');
+          link.click();
+          showToast('PNG downloaded (1600×1010)');
+        } catch (err) {
+          console.error('Export failed:', err);
+          showToast('Export failed');
+        }
+      }
+
+      // =========================================================================
+      // PNG EXPORT: renders the REAL card (stamp, seal, grain, filters, fonts)
+      // =========================================================================
+      const FONT_SPECS = [
+        '700 16px "Libre Baskerville"', '400 16px "Libre Baskerville"',
+        '400 16px "Special Elite"', '700 21px "Dancing Script"',
+        '400 16px "Courier Prime"', '400 16px "VT323"'
+      ];
+      const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+
+      $('downloadBtn').addEventListener('click', async () => {
+        const btn = $('downloadBtn');
+        if (!window.htmlToImage) {
+          showToast('Exporter offline, using basic export');
+          legacyExport();
+          return;
+        }
+        btn.disabled = true;
+        showToast('Rendering card…');
+        try {
+          // Drop focus so no field shows its editing highlight
+          if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+          // Make sure every Google Font is actually loaded before capture
+          await Promise.all(FONT_SPECS.map((f) => document.fonts.load(f).catch(() => null)));
+          await document.fonts.ready;
+
+          const opts = {
+            width: CARD_W,
+            height: CARD_H,
+            canvasWidth: 1600,
+            canvasHeight: 1010,
+            cacheBust: true,
+            style: { transform: 'none', margin: '0' }
+          };
+          // Safari needs a warm-up render so fonts/images are picked up
+          if (isSafari) {
+            await htmlToImage.toPng(cardEl, opts);
+            await htmlToImage.toPng(cardEl, opts);
+          }
+          const dataUrl = await htmlToImage.toPng(cardEl, opts);
+
+          const link = document.createElement('a');
+          link.download = `muschimeister-id-${pad5(state.edition)}.png`;
+          link.href = dataUrl;
+          link.click();
+          showToast('PNG downloaded (1600×1010)');
+        } catch (err) {
+          console.error('DOM export failed, falling back:', err);
+          showToast('Using basic export');
+          legacyExport();
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Boot
+      const stdCombos =
+        LORE_ACTIONS.length * LORE_OBJECTS.length * LORE_CLOSERS.length +
+        LORE_OFFENSES.length * LORE_PLACES.length * LORE_CLOSERS.length +
+        LORE_STATUS_TAGS.length * LORE_ACTIONS.length * LORE_OBJECTS.length;
+      const worseCombos = WORSE_OPENERS.length * WORSE_ANOMALIES.length * WORSE_CLOSERS.length;
+      $('comboFooter').textContent =
+        `UNIQUE LORE COMBINATIONS: ${(stdCombos + worseCombos).toLocaleString()}+ // EDITION CAP: 2,840 PCS`;
+
+      updateCardScale();
+      fitLore();
+      // Re-fit once the web fonts have loaded (metrics change)
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLore);
+    })();
+  </script>
+</body>
+</html>
